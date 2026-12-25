@@ -531,16 +531,21 @@
        remembered) can turn the spoken score numbers off while
        Braille is on, so speech and braille do not duplicate
        each other; the bell, crunch, thud and end tunes still
-       sound either way. -->
+       sound either way. The size and spoken scores buttons only
+       show while Braille display is on: they start hidden here
+       (off is the default) and updateBrailleDisplayUI shows or
+       hides them to match the remembered on/off choice. Hiding
+       them keeps their remembered choices, so switching Braille
+       display back on shows them exactly as they were. -->
   <h2 class="settings-heading">Braille display</h2>
   <button type="button" class="secondary-btn braille-display-choice" data-braille-display="on" aria-pressed="false">Braille display, on</button>
   <button type="button" class="secondary-btn braille-display-choice" data-braille-display="off" aria-pressed="true">Braille display, off, chosen</button>
-  <button type="button" class="secondary-btn braille-size-choice" data-braille-size="14" aria-pressed="false">Braille display size, 14 cells</button>
-  <button type="button" class="secondary-btn braille-size-choice" data-braille-size="20" aria-pressed="true">Braille display size, 20 cells, chosen</button>
-  <button type="button" class="secondary-btn braille-size-choice" data-braille-size="32" aria-pressed="false">Braille display size, 32 cells</button>
-  <button type="button" class="secondary-btn braille-size-choice" data-braille-size="40" aria-pressed="false">Braille display size, 40 cells</button>
-  <button type="button" class="secondary-btn spoken-scores-choice" data-spoken-scores-when-braille="on" aria-pressed="true">Spoken scores when Braille is on, on, chosen</button>
-  <button type="button" class="secondary-btn spoken-scores-choice" data-spoken-scores-when-braille="off" aria-pressed="false">Spoken scores when Braille is on, off</button>
+  <button type="button" class="secondary-btn braille-size-choice" data-braille-size="14" aria-pressed="false" hidden>Braille display size, 14 cells</button>
+  <button type="button" class="secondary-btn braille-size-choice" data-braille-size="20" aria-pressed="true" hidden>Braille display size, 20 cells, chosen</button>
+  <button type="button" class="secondary-btn braille-size-choice" data-braille-size="32" aria-pressed="false" hidden>Braille display size, 32 cells</button>
+  <button type="button" class="secondary-btn braille-size-choice" data-braille-size="40" aria-pressed="false" hidden>Braille display size, 40 cells</button>
+  <button type="button" class="secondary-btn spoken-scores-choice" data-spoken-scores-when-braille="on" aria-pressed="true" hidden>Spoken scores when Braille is on, on, chosen</button>
+  <button type="button" class="secondary-btn spoken-scores-choice" data-spoken-scores-when-braille="off" aria-pressed="false" hidden>Spoken scores when Braille is on, off</button>
   <!-- A Sounds heading separates the Hear buttons from the Low
        vision switches above, so the two sections do not merge. -->
   <h2 class="settings-heading">Sounds</h2>
@@ -582,7 +587,7 @@
     </ul>
     <h2>Braille display</h2>
     <ul>
-      <li>Turn <strong>Braille display</strong> on in Settings, and choose the <strong>Braille display size</strong> to match your display: <strong>14, 20, 32 or 40 cells</strong>.</li>
+      <li>Turn <strong>Braille display</strong> on in Settings, and choose the <strong>Braille display size</strong> to match your display: <strong>14, 20, 32 or 40 cells</strong>. The Braille display size and Spoken scores when Braille is on settings only show in Settings while Braille display is on.</li>
       <li>While a marble is rolling, the line fills up with the letter <strong>C</strong>. C means a marble is rolling.</li>
       <li>When the bell rings, the whole line changes to the letter <strong>O</strong>. O means a standard marble is in reach, worth <strong>1 point</strong>. Chomp now.</li>
       <li>For the golden marble, the whole line changes to the letter <strong>Q</strong>. Q means a golden marble is in reach, worth <strong>3 points</strong>. Chomp now.</li>
@@ -1878,6 +1883,11 @@
     // start just says who your hippo is, then the round and how
     // many marbles, for example "Your hippo is Hilda. Round 1,
     // 11 marbles.", with no other spoken explanation.
+    // The full version also mentions the golden marble, but only
+    // when Golden marble is on; when it is off it says nothing
+    // about a golden marble. The short version never mentions it,
+    // and during play itself the golden marble is still never
+    // announced by speech, only its different bell signals it.
     var startText = spokenInstructionsAtStart ?
       "You are " + playerName + " the hippo, against Harry the hippo. " +
       "Listen to the marble roll. " +
@@ -1885,6 +1895,9 @@
       "If you are slow, Harry gets the marble. " +
       "Chomping before the bell misses that marble: a dull thud " +
       "means chomping too early, and Harry gets it. " +
+      (goldenMarbleOn ?
+        "One marble in each round is golden and worth 3 points. " +
+        "Its bell is different: two quick higher bells. " : "") +
       "Female voice, " + playerName + "'s score. " +
       "Male voice, Harry's score. " +
       "Round " + roundNumber + ", " + roundMarbles + " marbles." :
@@ -2771,6 +2784,19 @@
       btn.setAttribute("aria-pressed", chosen ? "true" : "false");
       btn.textContent = "Braille display, " + value +
                         (chosen ? ", chosen" : "");
+    });
+    // The rest of the Braille display settings, the display size
+    // and "Spoken scores when Braille is on", only show while
+    // Braille display is on. The hidden attribute takes them out
+    // of the layout, the tab order and the screen reader swipe
+    // order, and their remembered choices are untouched, so
+    // switching Braille display back on shows them as they were.
+    // Focus stays on the on/off button just pressed, which is
+    // always visible.
+    document.querySelectorAll(
+      ".braille-size-choice, .spoken-scores-choice"
+    ).forEach(function(btn){
+      btn.hidden = !brailleDisplayOn;
     });
   }
   updateBrailleDisplayUI();
